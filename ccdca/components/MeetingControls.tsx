@@ -38,7 +38,7 @@ export default function MeetingControls({ verifyLink, meetingTitle }: MeetingCon
   };
 
   return (
-    <div className="w-full max-w-md space-y-4 mt-8">
+    <div className="w-full max-w-md space-y-4 mt-2">
       
       {/* 1. Wyświetlanie linku i Kopiowanie */}
       <div className="bg-slate-900 border border-slate-700 rounded-xl p-2 flex items-center shadow-inner">
@@ -46,12 +46,12 @@ export default function MeetingControls({ verifyLink, meetingTitle }: MeetingCon
           type="text" 
           readOnly 
           value={verifyLink} 
-          className="bg-transparent border-none text-slate-400 text-sm flex-grow px-2 focus:ring-0 w-full font-mono truncate"
+          className="bg-transparent border-none text-slate-400 text-sm grow px-2 focus:ring-0 w-full font-mono truncate"
         />
         <button
           onClick={handleCopy}
           className={`
-            px-4 py-2 rounded-lg text-sm font-bold transition-all
+            px-4 py-2 rounded-lg text-sm font-bold transition-all cursor-pointer
             ${copied 
               ? "bg-emerald-500/20 text-emerald-400" 
               : "bg-indigo-600 hover:bg-indigo-500 text-white"}
@@ -73,7 +73,7 @@ export default function MeetingControls({ verifyLink, meetingTitle }: MeetingCon
       </button>
       
       <p className="text-xs text-slate-500 text-center">
-        Format SVG jest idealny do druku na plakatach (nie pikseluje się).
+        Każdy zalogowany student zostanie oznaczony jako obecny po wejściu w link.
       </p>
     </div>
   );

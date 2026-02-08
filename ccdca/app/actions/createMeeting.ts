@@ -17,6 +17,7 @@ export async function createMeeting(formData: FormData) {
   // 2. Pobieramy dane z formularza
   const title = formData.get("title") as string;
   const description = formData.get("description") as string;
+  const section = formData.get("section") as string || 'other';
   const date = formData.get("date") as string; // Format yyyy-mm-ddThh:mm
   const location = formData.get("location") as string;
 
@@ -30,6 +31,7 @@ export async function createMeeting(formData: FormData) {
     .insert({
       title,
       description,
+      section,
       date: new Date(date).toISOString(), // Konwersja daty dla PostgreSQL
       location,
       secret_code: secretCode,
@@ -49,5 +51,5 @@ export async function createMeeting(formData: FormData) {
 
   // 6. Odświeżamy cache i przekierowujemy do szczegółów spotkania
   revalidatePath('/'); // Odśwież dashboard
-  redirect(`/meetings/${data.id}`); // Przekieruj do nowej strony spotkania
+  redirect(`/meet/${data.id}`); // Przekieruj do nowej strony spotkania
 }

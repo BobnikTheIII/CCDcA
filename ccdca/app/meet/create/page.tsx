@@ -1,4 +1,6 @@
 import { createMeeting } from "@/app/actions/createMeeting";
+import { SECTIONS } from "@/lib/sections";
+import SectionSelector from "@/components/SectionSelector";
 
 export default function NewMeetingPage() {
   return (
@@ -6,7 +8,7 @@ export default function NewMeetingPage() {
       
       <main className="max-w-2xl mx-auto px-6 py-24">
         {/* Nagłówek powrotu */}
-        <a href="/" className="inline-flex items-center text-indigo-400 hover:text-indigo-300 mb-8 transition">
+        <a href="/meet" className="inline-flex items-center text-indigo-400 hover:text-indigo-300 mb-8 transition">
           ← Wróć do panelu
         </a>
 
@@ -43,7 +45,7 @@ export default function NewMeetingPage() {
                   type="datetime-local" 
                   name="date" 
                   required
-                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 text-white focus:ring-2 focus:ring-indigo-500 outline-none transition [color-scheme:dark]"
+                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 text-white focus:ring-2 focus:ring-indigo-500 outline-none transition [scheme:dark]"
                 />
               </div>
               <div>
@@ -58,6 +60,8 @@ export default function NewMeetingPage() {
                 />
               </div>
             </div>
+
+            <SectionSelector />
 
             {/* Opis */}
             <div>
@@ -76,7 +80,7 @@ export default function NewMeetingPage() {
             <div className="pt-4">
               <button 
                 type="submit"
-                className="w-full bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold py-4 rounded-xl shadow-lg shadow-indigo-500/20 transition transform hover:scale-[1.02] active:scale-[0.98]"
+                className="w-full bg-linear-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold py-4 rounded-xl shadow-lg shadow-indigo-500/20 transition transform hover:scale-[1.02] active:scale-[0.98]"
               >
                 Utwórz Spotkanie i Kod QR 🚀
               </button>
