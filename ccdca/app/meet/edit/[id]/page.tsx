@@ -97,7 +97,7 @@ export default async function EditMeetingPage({ params }: Props) {
                 type="submit"
                 className="w-full bg-linear-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white font-bold py-4 rounded-xl shadow-lg shadow-amber-500/20 transition transform hover:scale-[1.02] cursor-pointer"
               >
-                Zapisz Zmiany 💾
+                Zapisz Zmiany
               </button>
             </div>
 

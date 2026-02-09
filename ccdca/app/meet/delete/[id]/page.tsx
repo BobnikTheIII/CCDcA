@@ -42,7 +42,7 @@ export default async function ConfirmDeletePage({ params }: Props) {
         </p>
 
         <div className="bg-rose-950/30 border border-rose-900/50 rounded-lg p-4 mb-8 text-sm text-rose-300 text-left">
-          <strong>⚠️ Ostrzeżenie:</strong> Ta operacja jest nieodwracalna. 
+          <strong>Ostrzeżenie:</strong> Ta operacja jest nieodwracalna. 
           Usunięcie spotkania spowoduje również usunięcie całej 
           listy obecności powiązanej z tym wydarzeniem.
         </div>
@@ -55,7 +55,7 @@ export default async function ConfirmDeletePage({ params }: Props) {
               type="submit"
               className="w-full bg-rose-600 hover:bg-rose-500 text-white font-bold py-3 rounded-xl transition shadow-lg shadow-rose-500/20 cursor-pointer"
             >
-              Tak, usuń trwale 🗑️
+              Tak, usuń trwale
             </button>
           </form>
 

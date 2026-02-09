@@ -112,8 +112,11 @@ export default async function Home() {
         
         {/* Sekcja Powitalna */}
         <div className="mb-12">
-          <h1 className="text-5xl md:text-6xl font-extrabold text-white tracking-tight">
-            Witaj, <span className="text-transparent bg-white bg-clip-text hover:bg-linear-to-r hover:from-indigo-400 hover:to-cyan-400 transition">Magnificencjo.</span>
+          <p className="text-1xl font-extrabold text-white tracking-tight mb-0.5">
+            <span className="text-emerald-500">bobek@wsiz-cybersecurity</span>:~$ sudo greet --user="{session.user?.name}"
+          </p>
+          <h1 className="text-5xl md:text-7xl font-extrabold text-white tracking-tight">
+            Witaj, <span className="text-transparent bg-white bg-clip-text hover:bg-linear-to-r hover:from-indigo-400 hover:to-cyan-400 transition">{session.user?.name}.</span>
           </h1>
           <p className="text-lg text-slate-400 mt-4 max-w-2xl">
             Centrum dowodzenia kołem naukowym. Zarządzaj spotkaniami, sprawdzaj obecność i analizuj dane w czasie rzeczywistym.

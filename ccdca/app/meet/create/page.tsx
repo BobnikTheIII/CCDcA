@@ -80,9 +80,9 @@ export default function NewMeetingPage() {
             <div className="pt-4">
               <button 
                 type="submit"
-                className="w-full bg-linear-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold py-4 rounded-xl shadow-lg shadow-indigo-500/20 transition transform hover:scale-[1.02] active:scale-[0.98]"
+                className="w-full bg-linear-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold py-4 rounded-xl shadow-lg shadow-indigo-500/20 transition transform hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
               >
-                Utwórz Spotkanie i Kod QR 🚀
+                Utwórz Spotkanie
               </button>
             </div>
 

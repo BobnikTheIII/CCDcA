@@ -5,6 +5,7 @@ import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { createDiscordScheduledEvent } from "@/lib/discordEventClient";
 
 export async function createMeeting(formData: FormData) {
   // 1. Sprawdzamy, kto to klika (Security First!)
@@ -26,30 +27,42 @@ export async function createMeeting(formData: FormData) {
   const secretCode = Math.random().toString(36).substring(2, 8).toUpperCase();
 
   // 4. Zapisujemy w Supabase
-  const { data, error } = await supabaseAdmin
+const { data: meeting, error } = await supabaseAdmin
     .from('meetings')
     .insert({
       title,
-      description,
       section,
-      date: new Date(date).toISOString(), // Konwersja daty dla PostgreSQL
+      description,
+      date: new Date(date).toISOString(),
       location,
       secret_code: secretCode,
       created_by: (session.user as any).id,
       is_active: true
+      // discord_event_id: null (na razie puste)
     })
     .select()
     .single();
 
-  if (error) {
-    console.error("Błąd bazy:", error);
-    throw new Error("Nie udało się utworzyć spotkania.");
+  if (error) { /* handle error */ }
+
+  // B. Wywołujemy Discord API
+  // Przekazujemy dane spotkania
+  const discordEventId = await createDiscordScheduledEvent({
+    title,
+    description,
+    date: new Date(date).toISOString(),
+    location,
+    section
+  });
+
+  // C. Jeśli udało się utworzyć wydarzenie na Discordzie -> Zapisz jego ID w bazie
+  if (discordEventId) {
+    await supabaseAdmin
+      .from('meetings')
+      .update({ discord_event_id: discordEventId })
+      .eq('id', meeting.id);
   }
 
-  // 5. (Opcjonalnie) Tu w przyszłości wstawimy kod Bota Discorda!
-  // await createDiscordEvent(...)
-
-  // 6. Odświeżamy cache i przekierowujemy do szczegółów spotkania
-  revalidatePath('/'); // Odśwież dashboard
-  redirect(`/meet/${data.id}`); // Przekieruj do nowej strony spotkania
+  revalidatePath('/');
+  redirect(`/meet/${meeting.id}`);
 }

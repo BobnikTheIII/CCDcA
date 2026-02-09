@@ -20,9 +20,7 @@ export default function SectionSelector({ defaultValue = 'other' }: SectionSelec
     }
   };
 
-  // Definicja przycisków (Ag, No, Co)
-  // Pomijamy 'other', bo on jest stanem domyślnym (brak wciśniętych)
-  const toggles = [SECTIONS.ag, SECTIONS.no, SECTIONS.co];
+  const toggles = [SECTIONS.aegis, SECTIONS.node, SECTIONS.connect];
 
   return (
     <div className="mb-8">

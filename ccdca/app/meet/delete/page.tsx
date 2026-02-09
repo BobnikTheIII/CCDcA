@@ -38,7 +38,7 @@ export default async function SelectMeetingToDeletePage() {
                 </div>
                 {/* Ikona kosza */}
                 <span className="text-rose-500 opacity-0 group-hover:opacity-100 transition">
-                  🗑️ Usuń
+                  Usuń
                 </span>
               </div>
             </Link>

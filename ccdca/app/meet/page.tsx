@@ -5,6 +5,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSectionStyle } from "@/lib/sections";
 
+
+export const dynamic = 'force-dynamic';
+
 export default async function MeetingsListPage() {
   const session = await getServerSession(authOptions);
 

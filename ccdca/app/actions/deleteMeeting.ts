@@ -5,6 +5,7 @@ import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { deleteDiscordScheduledEvent } from "@/lib/discordEventClient";
 
 export async function deleteMeeting(formData: FormData) {
   // 1. Sprawdzamy uprawnienia (Tylko Admin!)
@@ -15,18 +16,27 @@ export async function deleteMeeting(formData: FormData) {
 
   const id = formData.get("id") as string;
 
-  // 2. Usuwamy z bazy
-  // Dzięki ON DELETE CASCADE w SQL, to usunie też automatycznie listę obecności!
+  // 1. POBIERZ ID WYDARZENIA DISCORD
+  const { data: meeting } = await supabaseAdmin
+    .from('meetings')
+    .select('discord_event_id')
+    .eq('id', id)
+    .single();
+
+  // 2. USUŃ Z DISCORDA (jeśli istnieje)
+  if (meeting?.discord_event_id) {
+    await deleteDiscordScheduledEvent(meeting.discord_event_id);
+  }
+
+  // 3. USUŃ Z BAZY SUPABASE
   const { error } = await supabaseAdmin
     .from('meetings')
     .delete()
     .eq('id', id);
 
   if (error) {
-    console.error("Błąd usuwania:", error);
     throw new Error("Nie udało się usunąć spotkania.");
   }
-
   // 3. Czyścimy cache i przekierowujemy
   revalidatePath('/');
   revalidatePath('/meet');
