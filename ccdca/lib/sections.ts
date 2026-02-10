@@ -1,9 +1,12 @@
-// Definicja dostępnych sekcji
+// style dla sekcji
+
+// na przyszlosc zeby to zrobic poprawnie powinno sie uzyc theme, warto to podmienic przed wystawieniem na produkcje
+//bo inaczej nici z pelnej zmiennosci w kodzie docelowym
 export const SECTIONS = {
   aegis: {
     id: 'aegis',
     label: 'Aegis',
-    short: 'aegis',
+    short: 'Ae',
     color: 'blue',
     hex: '#3b82f6',
     gradient: 'from-blue-600 to-cyan-600',
@@ -15,7 +18,7 @@ export const SECTIONS = {
   node: {
     id: 'node',
     label: 'Node',
-    short: 'node',
+    short: 'No',
     color: 'emerald',
     hex: '#10b981',
     gradient: 'from-emerald-600 to-green-600',
@@ -27,7 +30,7 @@ export const SECTIONS = {
   connect: {
     id: 'connect',
     label: 'Connect',
-    short: 'connect',
+    short: 'Co',
     color: 'orange',
     hex: '#f97316',
     gradient: 'from-orange-600 to-amber-600',

@@ -43,7 +43,7 @@ export default async function MeetingDetailsPage({ params }: Props) {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
           
-          {/* LEWA STRONA: Info */}
+          {/* lewe menu z info */}
           <div>
             <span className="inline-block px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-400 text-xs font-bold tracking-wider mb-4 border border-indigo-500/20">
               PANEL ADMINISTRATORA
@@ -81,14 +81,13 @@ export default async function MeetingDetailsPage({ params }: Props) {
             </div>
           </div>
 
-          {/* PRAWA STRONA: QR + Przyciski */}
+          {/* prawa strona (QR) */}
           <div className="flex flex-col items-center">
             <div className="bg-white p-8 rounded-3xl shadow-2xl shadow-indigo-500/20 w-full max-w-md aspect-square flex items-center justify-center relative">
               
-              {/* Tutaj nadajemy ID, żeby skrypt mógł znaleźć ten element */}
               <div style={{ height: "auto", margin: "0 auto", maxWidth: "100%", width: "100%" }}>
                 <QRCode
-                  id="meeting-qr-code" // <--- WAŻNE ID DLA POBIERANIA
+                  id="meeting-qr-code"
                   size={256}
                   style={{ height: "auto", maxWidth: "100%", width: "100%" }}
                   value={verifyLink}

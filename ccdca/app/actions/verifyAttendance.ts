@@ -6,16 +6,16 @@ import { supabaseAdmin } from "@/lib/supabaseClient";
 import { revalidatePath } from "next/cache";
 
 export async function verifyAttendance(meetingId: string) {
-  // 1. Pobierz sesję
+  // sesja check
   const session = await getServerSession(authOptions);
   
   if (!session || !session.user) {
     return { success: false, message: "Musisz być zalogowany!" };
   }
 
-  const userId = (session.user as any).id; // ID z Discorda
+  const userId = (session.user as any).id;
 
-  // 2. Sprawdź, czy już jest na liście (zabezpieczenie przed dublami)
+  // sprawdzenie dubla obecnosci (czy juz ktos jest)
   const { data: existing } = await supabaseAdmin
     .from('attendance')
     .select('id')
@@ -27,7 +27,7 @@ export async function verifyAttendance(meetingId: string) {
     return { success: true, message: "Już jesteś na liście! 😎" };
   }
 
-  // 3. Wpisz na listę
+  // wpisanie na liste
   const { error } = await supabaseAdmin
     .from('attendance')
     .insert({
@@ -41,7 +41,6 @@ export async function verifyAttendance(meetingId: string) {
     return { success: false, message: "Błąd bazy danych. Spróbuj ponownie." };
   }
 
-  // Odśwież widok, żeby przycisk zmienił stan
   revalidatePath(`/verify`);
   
   return { success: true, message: "Obecność potwierdzona! ✅" };

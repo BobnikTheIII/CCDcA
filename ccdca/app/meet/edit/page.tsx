@@ -8,7 +8,6 @@ export default async function SelectMeetingToEditPage() {
   const session = await getServerSession(authOptions);
   if (!session || (session.user as any).role !== 'admin') redirect("/");
 
-  // Pobieramy tylko aktywne lub przyszłe spotkania (opcjonalnie wszystkie)
   const { data: meetings } = await supabaseAdmin
     .from('meetings')
     .select('*')
@@ -27,7 +26,7 @@ export default async function SelectMeetingToEditPage() {
           {meetings?.map((meeting) => (
             <Link 
               key={meeting.id} 
-              href={`/meet/edit/${meeting.id}`} // <--- Link do formularza edycji
+              href={`/meet/edit/${meeting.id}`}
               className="bg-slate-900 border border-slate-800 p-6 rounded-xl hover:border-amber-500/50 hover:bg-slate-800 transition group"
             >
               <div className="flex justify-between items-start">

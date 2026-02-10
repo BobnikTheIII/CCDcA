@@ -8,7 +8,7 @@ import { revalidatePath } from "next/cache";
 import { deleteDiscordScheduledEvent } from "@/lib/discordEventClient";
 
 export async function deleteMeeting(formData: FormData) {
-  // 1. Sprawdzamy uprawnienia (Tylko Admin!)
+  // check sesji
   const session = await getServerSession(authOptions);
   if (!session || (session.user as any).role !== 'admin') {
     throw new Error("Brak uprawnień!");
@@ -16,19 +16,19 @@ export async function deleteMeeting(formData: FormData) {
 
   const id = formData.get("id") as string;
 
-  // 1. POBIERZ ID WYDARZENIA DISCORD
+  // pobor info z dc
   const { data: meeting } = await supabaseAdmin
     .from('meetings')
     .select('discord_event_id')
     .eq('id', id)
     .single();
 
-  // 2. USUŃ Z DISCORDA (jeśli istnieje)
+  // wybombienie z dc
   if (meeting?.discord_event_id) {
     await deleteDiscordScheduledEvent(meeting.discord_event_id);
   }
 
-  // 3. USUŃ Z BAZY SUPABASE
+  // wybombienie z bazy
   const { error } = await supabaseAdmin
     .from('meetings')
     .delete()
@@ -37,7 +37,7 @@ export async function deleteMeeting(formData: FormData) {
   if (error) {
     throw new Error("Nie udało się usunąć spotkania.");
   }
-  // 3. Czyścimy cache i przekierowujemy
+  // tzw. wloski manewr
   revalidatePath('/');
   revalidatePath('/meet');
   redirect('/meet');

@@ -10,14 +10,12 @@ export const dynamic = 'force-dynamic';
 
 export default async function MeetingsListPage() {
   const session = await getServerSession(authOptions);
-
-  // 1. Zabezpieczenie (opcjonalne, jeśli chcesz żeby członkowie też widzieli listę, usuń ten blok)
-  // Zakładam jednak, że to widok panelu admina
+  // sesja
   if (!session || (session.user as any).role !== 'admin') {
     redirect("/");
   }
 
-  // 2. Pobieramy WSZYSTKIE spotkania posortowane od najnowszych
+  // dane
   const { data: meetings, error } = await supabaseAdmin
     .from('meetings')
     .select('*')
@@ -27,7 +25,7 @@ export default async function MeetingsListPage() {
     return <div className="p-8 text-red-500">Błąd pobierania danych: {error.message}</div>;
   }
 
-  // 3. Rozdzielamy na Nadchodzące i Historię
+  // nadchodzace i odbyte
   const now = new Date();
   const upcoming = meetings?.filter(m => new Date(m.date) >= now).reverse() || [];
   const past = meetings?.filter(m => new Date(m.date) < now) || [];
@@ -36,7 +34,7 @@ export default async function MeetingsListPage() {
     <div className="min-h-screen bg-slate-950 text-slate-200 p-6 md:p-12">
       <div className="max-w-6xl mx-auto">
         
-        {/* Nagłówek i przycisk powrotu */}
+        {/* heder */}
         <div className="flex justify-between items-center mb-12">
           <div>
              <Link href="/" className="text-indigo-400 hover:text-indigo-300 transition text-sm mb-2 block">
@@ -52,7 +50,7 @@ export default async function MeetingsListPage() {
           </Link>
         </div>
 
-        {/* SEKJA 1: Nadchodzące (Priorytet) */}
+        {/* nadchodzace */}
         <div className="mb-16">
           <h2 className="text-2xl font-bold text-emerald-400 mb-6 flex items-center gap-2">
             <span className="animate-pulse">●</span> Nadchodzące Wydarzenia
@@ -71,7 +69,7 @@ export default async function MeetingsListPage() {
           )}
         </div>
 
-        {/* SEKJA 2: Historia */}
+        {/* przeszle */}
         <div>
           <h2 className="text-2xl font-bold text-slate-400 mb-6">Archiwum</h2>
           
@@ -91,12 +89,11 @@ export default async function MeetingsListPage() {
   );
 }
 
-// --- KOMPONENT KARTY (Dla czytelności kodu) ---
+// struktura karty
 function MeetingCard({ meeting, isUpcoming }: { meeting: any, isUpcoming: boolean }) {
   const dateObj = new Date(meeting.date);
   const dateStr = dateObj.toLocaleDateString('pl-PL', { day: 'numeric', month: 'long' });
   
-  // Pobieramy style dla danej sekcji
   const style = getSectionStyle(meeting.section);
 
   return (
@@ -109,13 +106,11 @@ function MeetingCard({ meeting, isUpcoming }: { meeting: any, isUpcoming: boolea
             : "bg-slate-900/40 border-slate-800 hover:border-slate-600"}
       `}
     >
-      {/* Kolorowy pasek gradientu na górze (ozdobnik) */}
       {isUpcoming && (
         <div className  ={`absolute top-0 left-0 w-full h-1 bg-linear-to-r ${style.gradient}`} />
       )}
 
       <div className="flex justify-between items-start mb-4">
-        {/* Badge z nazwą sekcji */}
         <div className={`
             px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider border
             ${isUpcoming 

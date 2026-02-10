@@ -1,6 +1,6 @@
 import NextAuth, { NextAuthOptions } from "next-auth";
 import DiscordProvider from "next-auth/providers/discord";
-import { supabaseAdmin } from "@/lib/supabaseClient"; // Używamy Admina, żeby mieć pewność zapisu
+import { supabaseAdmin } from "@/lib/supabaseClient";
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -11,11 +11,10 @@ export const authOptions: NextAuthOptions = {
     }),
   ],
   callbacks: {
-    // 1. AUTOMATYCZNY ZAPIS DO BAZY PRZY LOGOWANIU
+    // zapisanie biednego studenta do naszej bazy bezpowrotnie, mamy wszystkie jego dane
     async signIn({ user, account }) {
       if (!user.email || !account) return false;
 
-      // Upsert: Wstaw nowego lub zaktualizuj istniejącego
       const { error } = await supabaseAdmin
         .from('users')
         .upsert({
@@ -23,34 +22,32 @@ export const authOptions: NextAuthOptions = {
           username: user.name || "Nieznany",
           avatar_url: user.image,
           last_seen: new Date().toISOString(),
-          // UWAGA: Nie podajemy tu 'role'. 
-          // Dzięki temu nowi dostaną default 'member', 
-          // a starzy admini zachowają swoją rolę 'admin'.
         }, { onConflict: 'discord_id' })
         .select();
 
+        // jak juz ktos tutaj jest, to warto aby od czasu do czasu popatrzec sobie na baze czy nikt admina dodatkowo nie ma
+
       if (error) {
         console.error("Błąd zapisu usera w bazie Supabase:", error);
-        return false; // Nie wpuszczamy, jak baza nie działa
+        return false;
       }
 
       return true;
     },
 
-    // 2. PRZEKAZANIE ROLI DO SESJI (FRONTENDU)
+    // rola w sesji, zonglowanie uprawnieniami w biegu
     async session({ session, token }) {
       if (session.user && token.sub) {
-        session.user.id = token.sub; // ID z tokena
+        session.user.id = token.sub;
         session.user.image = token.picture ?? undefined;
 
-        // Pobieramy rolę z bazy danych, żeby mieć świeże info
         const { data: dbUser } = await supabaseAdmin
           .from('users')
           .select('role')
           .eq('discord_id', token.sub)
           .single();
 
-        // Przypisujemy rolę do sesji (domyślnie member, jakby coś nie poszło)
+        // lekki check zeby byl member na nowych uzytkownikach, moze bezpieczenstwo zwiekszy
         session.user.role = dbUser?.role || 'member';
       }
       return session;

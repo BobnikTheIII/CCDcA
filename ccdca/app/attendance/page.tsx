@@ -1,26 +1,23 @@
 import { getServerSession } from "next-auth"
 import { redirect } from "next/navigation"
 
-// To jest komponent serwerowy - kod wykonuje się na serwerze, nie w przeglądarce!
+// strona archaiczna, nie w uzytku
+
 export default async function AttendancePage({ params }: { params: { id: string } }) {
   
-  // 1. Sprawdzamy, czy w ogóle ktoś jest zalogowany
+  // check sesji
   const session = await getServerSession()
 
   if (!session || !session.user) {
-    // Nie zalogowany? Wyrzuć go do logowania
     redirect("/api/auth/signin")
   }
 
-  // 2. Mamy dane użytkownika!
+  // dane
   const discordId = session.user.id
-  const meetingId = params.id // np. "spotkanie-5"
+  const meetingId = params.id
   const userName = session.user.name
 
-  // 3. TUTAJ WSTAWIASZ KOD ZAPISU DO BAZY DANYCH
-  // np. await db.insertAttendance(discordId, meetingId)
-  
-  // Symulacja logiki w bazie:
+  // test logiki 
   console.log(`Zapisano obecność: ${userName} (${discordId}) na spotkaniu ${meetingId}`)
 
   return (

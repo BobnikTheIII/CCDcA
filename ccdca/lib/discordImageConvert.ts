@@ -1,6 +1,8 @@
 import fs from 'fs';
 import path from 'path';
 
+// ta czesc robil gepetton, nie wtracam mu sie, dziala, to jest najwazniejsze
+
 export async function urlToBase64(url: string): Promise<string | null> {
   try {
     // SCENARIUSZ A: Link zewnętrzny (np. Unsplash)

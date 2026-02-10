@@ -11,13 +11,14 @@ type Props = {
 
 export default async function EditMeetingPage({ params }: Props) {
   const { id } = await params;
+  // sesja, klasyczek
   const session = await getServerSession(authOptions);
   
   if (!session || (session.user as any).role !== 'admin') {
     redirect("/");
   }
 
-  // 1. Pobieramy dane spotkania, żeby wypełnić formularz
+  //dane dane dane
   const { data: meeting } = await supabaseAdmin
     .from('meetings')
     .select('*')
@@ -26,8 +27,6 @@ export default async function EditMeetingPage({ params }: Props) {
 
   if (!meeting) return notFound();
 
-  // Formatowanie daty do inputa datetime-local (wymaga formatu YYYY-MM-DDThh:mm)
-  // Postgres zwraca ISO z końcówką Z, musimy to przyciąć dla inputa
   const defaultDate = new Date(meeting.date).toISOString().slice(0, 16);
 
   return (
@@ -45,26 +44,25 @@ export default async function EditMeetingPage({ params }: Props) {
 
           <form action={updateMeeting} className="space-y-6">
             
-            {/* UKRYTE ID - Bardzo ważne! */}
             <input type="hidden" name="id" value={meeting.id} />
 
-            {/* Tytuł */}
+            {/* tytuł */}
             <div>
               <label className="block text-sm font-medium text-slate-300 mb-2">Nazwa Wydarzenia</label>
               <input 
                 type="text" name="title" required
-                defaultValue={meeting.title} // <--- WYPEŁNIAMY DANYMI
+                defaultValue={meeting.title}
                 className="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 text-white focus:border-amber-500 outline-none transition"
               />
             </div>
 
-            {/* Data i Miejsce */}
+            {/* data, miejsce */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label className="block text-sm font-medium text-slate-300 mb-2">Data</label>
                 <input 
                   type="datetime-local" name="date" required
-                  defaultValue={defaultDate} // <--- WYPEŁNIAMY DATĘ
+                  defaultValue={defaultDate}
                   className="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 text-white focus:border-amber-500 outline-none transition [scheme:dark]"
                 />
               </div>
@@ -78,10 +76,10 @@ export default async function EditMeetingPage({ params }: Props) {
               </div>
             </div>
               <input type="hidden" name="id" value={meeting.id} />
-              {/* WSTAWIAMY SELEKTOR Z DOMYŚLNĄ WARTOŚCIĄ */}
+              {/* sekcja */}
               <SectionSelector defaultValue={meeting.section} />
 
-            {/* Opis */}
+            {/* opis */}
             <div>
               <label className="block text-sm font-medium text-slate-300 mb-2">Opis</label>
               <textarea 
@@ -91,7 +89,7 @@ export default async function EditMeetingPage({ params }: Props) {
               />
             </div>
 
-            {/* Przycisk Zapisz */}
+            {/* P R Z Y C I S K */}
             <div className="pt-4">
               <button 
                 type="submit"

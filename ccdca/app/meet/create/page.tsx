@@ -7,7 +7,6 @@ export default function NewMeetingPage() {
     <div className="min-h-screen bg-slate-950 text-slate-200">
       
       <main className="max-w-2xl mx-auto px-6 py-24">
-        {/* Nagłówek powrotu */}
         <a href="/meet" className="inline-flex items-center text-indigo-400 hover:text-indigo-300 mb-8 transition">
           ← Wróć do panelu
         </a>
@@ -18,10 +17,10 @@ export default function NewMeetingPage() {
             <p className="text-slate-400 mt-1">Wypełnij dane, aby wygenerować kod obecności.</p>
           </div>
 
-          {/* FORMULARZ podpięty pod Server Action */}
+          {/* glowny form */}
           <form action={createMeeting} className="space-y-6">
             
-            {/* Tytuł */}
+            {/* tytul */}
             <div>
               <label htmlFor="title" className="block text-sm font-medium text-slate-300 mb-2">
                 Nazwa Wydarzenia
@@ -30,12 +29,12 @@ export default function NewMeetingPage() {
                 type="text" 
                 name="title" 
                 required
-                placeholder="np. Warsztaty Arduino #3"
+                placeholder="Jak utworzyć tytuł spotkania naukowego?"
                 className="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition"
               />
             </div>
 
-            {/* Data i Miejsce (obok siebie) */}
+            {/* data, miejsce */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label htmlFor="date" className="block text-sm font-medium text-slate-300 mb-2">
@@ -55,7 +54,7 @@ export default function NewMeetingPage() {
                 <input 
                   type="text" 
                   name="location" 
-                  placeholder="np. Sala 204 / Discord"
+                  placeholder="RA 114 / Discord"
                   className="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 text-white focus:ring-2 focus:ring-indigo-500 outline-none transition"
                 />
               </div>
@@ -63,7 +62,7 @@ export default function NewMeetingPage() {
 
             <SectionSelector />
 
-            {/* Opis */}
+            {/* opis */}
             <div>
               <label htmlFor="description" className="block text-sm font-medium text-slate-300 mb-2">
                 Opis (Opcjonalnie)
@@ -76,7 +75,7 @@ export default function NewMeetingPage() {
               />
             </div>
 
-            {/* Przycisk Submit */}
+            {/* P R Z Y C I S K */}
             <div className="pt-4">
               <button 
                 type="submit"

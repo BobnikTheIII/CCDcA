@@ -7,10 +7,12 @@ const GUILD_ID = process.env.DISCORD_GUILD_ID;
 interface MeetingData {
   title: string;
   description: string;
-  date: string; // ISO String
+  date: string;
   location: string;
   section: string;
 }
+
+// tworzenie
 
 export async function createDiscordScheduledEvent(meeting: MeetingData) {
   if (!BOT_TOKEN || !GUILD_ID) {
@@ -18,31 +20,30 @@ export async function createDiscordScheduledEvent(meeting: MeetingData) {
     return null;
   }
 
-  // 1. Obliczamy czas zakończenia (Wymagane przez Discorda)
+  // czas trwania
   const startTime = new Date(meeting.date);
   const endTime = new Date(startTime.getTime() + 90 * 120000);
 
-  // 2. Pobieramy style i zdjęcie dla sekcji
   const style = getSectionStyle(meeting.section);
   
-  // 3. Konwertujemy zdjęcie na Base64 (wymagane przez API)
+  // discord jest wybredny ze zdjeciami to jest ponizszy konwert
   let imageBase64 = null;
   if (style.imageUrl) {
     imageBase64 = await urlToBase64(style.imageUrl);
   }
 
-  // 4. Budujemy Payload
+  // ladujemy dane na pake
   const payload = {
     name: meeting.title,
     description: meeting.description ? `${meeting.description}\n\nSekcja: ${style.label}` : `Sekcja: ${style.label}`,
-    privacy_level: 2, // GUILD_ONLY
+    privacy_level: 2,
     scheduled_start_time: startTime.toISOString(),
     scheduled_end_time: endTime.toISOString(),
-    entity_type: 3, // EXTERNAL (Wymaga podania lokalizacji tekstowej)
+    entity_type: 3,
     entity_metadata: {
       location: meeting.location || "Discord / Nieznane"
     },
-    image: imageBase64 // Tu wchodzi nasz długi ciąg znaków
+    image: imageBase64
   };
 
   try {
@@ -64,7 +65,7 @@ export async function createDiscordScheduledEvent(meeting: MeetingData) {
     const eventData = await response.json();
     console.log(`Utworzono wydarzenie Discord: ${eventData.id}`);
     
-    return eventData.id; // Zwracamy ID wydarzenia (zapiszemy je w bazie!)
+    return eventData.id;
 
   } catch (error) {
     console.error("Błąd połączenia z Discord API:", error);
@@ -72,10 +73,12 @@ export async function createDiscordScheduledEvent(meeting: MeetingData) {
   }
 }
 
+// modyfikacja/update
+
 export async function modifyDiscordScheduledEvent(eventId: string, meeting: MeetingData) {
   if (!BOT_TOKEN || !GUILD_ID) return;
 
-  // Logika czasu i zdjęcia (identyczna jak przy tworzeniu)
+  // czas (67)
   const startTime = new Date(meeting.date);
   const endTime = new Date(startTime.getTime() + 90 * 120000);
   
@@ -94,12 +97,12 @@ export async function modifyDiscordScheduledEvent(eventId: string, meeting: Meet
     entity_metadata: {
       location: meeting.location || "Discord / Nieznane"
     },
-    image: imageBase64 // Zaktualizuje tło jeśli zmieniła się sekcja
+    image: imageBase64
   };
 
   try {
     const response = await fetch(`https://discord.com/api/v10/guilds/${GUILD_ID}/scheduled-events/${eventId}`, {
-      method: 'PATCH', // <--- WAŻNE: Metoda PATCH
+      method: 'PATCH',
       headers: {
         'Authorization': `Bot ${BOT_TOKEN}`,
         'Content-Type': 'application/json',
@@ -117,20 +120,20 @@ export async function modifyDiscordScheduledEvent(eventId: string, meeting: Meet
   }
 }
 
-// 2. USUWANIE WYDARZENIA
+// usuwanie
+
 export async function deleteDiscordScheduledEvent(eventId: string) {
   if (!BOT_TOKEN || !GUILD_ID) return;
 
   try {
     const response = await fetch(`https://discord.com/api/v10/guilds/${GUILD_ID}/scheduled-events/${eventId}`, {
-      method: 'DELETE', // <--- WAŻNE: Metoda DELETE
+      method: 'DELETE',
       headers: {
         'Authorization': `Bot ${BOT_TOKEN}`,
       },
     });
 
     if (!response.ok) {
-      // 404 oznacza, że ktoś już usunął ręcznie, więc to nie błąd krytyczny
       if (response.status === 404) {
         console.warn("Wydarzenie już nie istnieje na Discordzie.");
       } else {

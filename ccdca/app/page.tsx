@@ -2,7 +2,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import Link from "next/link";
 
-// Definicja kafelków i ich stylów
+// definicja kafelków i ich stylów
 const dashboardActions = [
   {
     title: "Lista Spotkań",
@@ -75,7 +75,7 @@ const dashboardActions = [
 export default async function Home() {
   const session = await getServerSession(authOptions);
 
-  // 1. Sprawdzanie czy zalogowany
+  // 1check sesji
   if (!session || !session.user) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-slate-950 text-white p-4 text-center">
@@ -89,7 +89,6 @@ export default async function Home() {
 
   const userRole = session.user.role;
 
-  // 2. Sprawdzanie czy Admin
   if (userRole !== "admin") {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-red-950/20 text-white p-4">
@@ -104,13 +103,12 @@ export default async function Home() {
     );
   }
 
-  // 3. Panel Administratora (Magnificencjo)
+  // panel admina htmlcss
   return (
     <div className="min-h-screen bg-slate-950 text-slate-200">
       
       <main className="max-w-6xl mx-auto px-6 py-24">
         
-        {/* Sekcja Powitalna */}
         <div className="mb-12">
           <p className="text-1xl font-extrabold text-white tracking-tight mb-0.5">
             <span className="text-emerald-500">bobek@wsiz-cybersecurity</span>:~$ sudo greet --user="{session.user?.name}"
@@ -119,11 +117,10 @@ export default async function Home() {
             Witaj, <span className="text-transparent bg-white bg-clip-text hover:bg-linear-to-r hover:from-indigo-400 hover:to-cyan-400 transition">{session.user?.name}.</span>
           </h1>
           <p className="text-lg text-slate-400 mt-4 max-w-2xl">
-            Centrum dowodzenia kołem naukowym. Zarządzaj spotkaniami, sprawdzaj obecność i analizuj dane w czasie rzeczywistym.
+            Centrum dowodzenia kołem naukowym.
           </p>
         </div>
 
-        {/* Grid Kafelków */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           
           {dashboardActions.map((action, index) => (
@@ -136,15 +133,12 @@ export default async function Home() {
                 ${action.color}
               `}
             >
-              {/* Tło gradientowe przy hoverze */}
               <div className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-linear-to-br ${action.bgGradient}`} />
               
-              {/* Ikona w tle (duża) */}
               <div className={`absolute -right-6 -top-6 opacity-5 group-hover:opacity-10 transition-all duration-500 transform group-hover:scale-110 ${action.textColor}`}>
                  <div className="w-32 h-32">{action.icon}</div>
               </div>
 
-              {/* Treść */}
               <div className="relative z-10">
                 <div className={`mb-4 inline-flex items-center justify-center rounded-lg bg-slate-800/50 p-3 ${action.textColor}`}>
                   {action.icon}

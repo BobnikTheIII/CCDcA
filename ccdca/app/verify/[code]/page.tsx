@@ -13,11 +13,11 @@ export default async function VerifyPage({ params }: Props) {
   const { code } = await params;
   const session = await getServerSession(authOptions);
 
-  // --- 1. SPRAWDZAMY CZY SPOTKANIE ISTNIEJE ---
+  // wyszukiwanie spotkania
   const { data: meeting } = await supabaseAdmin
     .from('meetings')
     .select('*')
-    .eq('secret_code', code) // Szukamy po tajnym kodzie z URL
+    .eq('secret_code', code)
     .single();
 
   if (!meeting) {
@@ -31,7 +31,7 @@ export default async function VerifyPage({ params }: Props) {
     );
   }
 
-  // --- 2. JEŚLI NIEZALOGOWANY -> PRZYCISK LOGOWANIA ---
+  // sprawdzenie zalogowania
   if (!session || !session.user) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-slate-950 p-6 text-center">
@@ -39,7 +39,7 @@ export default async function VerifyPage({ params }: Props) {
           <h1 className="text-2xl font-bold text-white mb-2">{meeting.title}</h1>
           <p className="text-slate-400 mb-8">Zaloguj się, aby potwierdzić obecność.</p>
           
-          {/* Przycisk logowania z przekierowaniem powrotnym (callbackUrl) */}
+          {/* PRz ycisk */}
           <Link 
             href={`/api/auth/signin?callbackUrl=/verify/${code}`}
             className="block w-full bg-[#5865F2] hover:bg-[#4752C4] text-white font-bold py-3 rounded-xl transition shadow-lg shadow-[#5865F2]/20"
@@ -51,7 +51,7 @@ export default async function VerifyPage({ params }: Props) {
     );
   }
 
-  // --- 3. SPRAWDZAMY CZY JUŻ OBECNY ---
+  // sprawdzenie double-loga
   const userId = (session.user as any).id;
   const { data: attendance } = await supabaseAdmin
     .from('attendance')
@@ -65,12 +65,10 @@ export default async function VerifyPage({ params }: Props) {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-slate-950 p-4 relative overflow-hidden">
       
-      {/* Tło ozdobne */}
       <div className="absolute top-0 left-0 w-full h-full bg-indigo-500/5 blur-3xl pointer-events-none"></div>
 
       <div className="w-full max-w-md z-10">
         
-        {/* KARTA SPOTKANIA */}
         <div className="bg-slate-900/80 backdrop-blur-md border border-white/10 rounded-3xl p-8 text-center shadow-2xl">
           
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-indigo-500/10 text-3xl mb-6">
@@ -86,10 +84,9 @@ export default async function VerifyPage({ params }: Props) {
 
           <div className="h-px bg-white/10 w-full mb-8"></div>
 
-          {/* LOGIKA STANU */}
           {isAlreadyPresent ? (
             
-            // STAN A: JUŻ OBECNY
+            // stan 'obecny'
             <div className="animate-in fade-in zoom-in duration-500">
               <div className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 p-4 rounded-xl mb-6">
                 <p className="font-bold text-lg">Jesteś na liście! ✅</p>
@@ -102,17 +99,16 @@ export default async function VerifyPage({ params }: Props) {
 
           ) : (
 
-            // STAN B: POTWIERDŹ OBECNOŚĆ
+            // stan do potwierdzenia obecnosci
             <form action={async () => {
                 'use server';
-                // Wywołujemy Server Action bezpośrednio z formularza
                 await verifyAttendance(meeting.id);
             }}>
               <button 
                 type="submit"
                 className="w-full bg-linear-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-bold py-4 rounded-xl shadow-lg shadow-emerald-500/20 transition transform active:scale-95 group cursor-pointer"
               >
-                <span>Potwierdź Obecność 👋</span>
+                <span>Potwierdź Obecność</span>
               </button>
               <p className="text-xs text-slate-500 mt-4">
                 Jako: <span className="text-slate-300">{session.user.name}</span>

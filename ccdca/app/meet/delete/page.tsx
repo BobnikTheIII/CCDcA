@@ -26,7 +26,7 @@ export default async function SelectMeetingToDeletePage() {
           {meetings?.map((meeting) => (
             <Link 
               key={meeting.id} 
-              href={`/meet/delete/${meeting.id}`} // <--- Link do potwierdzenia
+              href={`/meet/delete/${meeting.id}`}
               className="bg-slate-900 border border-slate-800 p-6 rounded-xl hover:border-rose-500/50 hover:bg-rose-950/10 transition group"
             >
               <div className="flex justify-between items-start">
@@ -36,7 +36,6 @@ export default async function SelectMeetingToDeletePage() {
                         {new Date(meeting.date).toLocaleDateString('pl-PL')}
                     </p>
                 </div>
-                {/* Ikona kosza */}
                 <span className="text-rose-500 opacity-0 group-hover:opacity-100 transition">
                   Usuń
                 </span>

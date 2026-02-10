@@ -28,7 +28,6 @@ export default async function ConfirmDeletePage({ params }: Props) {
       
       <div className="w-full max-w-lg bg-slate-900 border border-rose-500/30 rounded-2xl p-8 shadow-2xl shadow-rose-900/20 text-center">
         
-        {/* Ikona Ostrzeżenia */}
         <div className="mx-auto w-16 h-16 bg-rose-500/10 rounded-full flex items-center justify-center mb-6">
           <svg className="w-8 h-8 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
@@ -48,7 +47,7 @@ export default async function ConfirmDeletePage({ params }: Props) {
         </div>
 
         <div className="flex flex-col gap-3">
-          {/* FORMULARZ USUWANIA */}
+          {/* formka usuniecia */}
           <form action={deleteMeeting}>
             <input type="hidden" name="id" value={meeting.id} />
             <button 
@@ -59,7 +58,6 @@ export default async function ConfirmDeletePage({ params }: Props) {
             </button>
           </form>
 
-          {/* Przycisk Anuluj */}
           <Link 
             href="/meet/delete"
             className="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-3 rounded-xl transition"
