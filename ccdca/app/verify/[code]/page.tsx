@@ -26,7 +26,6 @@ export default async function VerifyPage({ params }: Props) {
         <h1 className="text-4xl mb-4">🚫</h1>
         <h2 className="text-2xl font-bold text-white mb-2">Nieprawidłowy Kod</h2>
         <p className="text-slate-400">To spotkanie nie istnieje lub kod wygasł.</p>
-        <Link href="/" className="mt-8 text-indigo-400">Wróć na stronę główną</Link>
       </div>
     );
   }
@@ -92,9 +91,6 @@ export default async function VerifyPage({ params }: Props) {
                 <p className="font-bold text-lg">Jesteś na liście! ✅</p>
                 <p className="text-sm opacity-80">Możesz zamknąć to okno.</p>
               </div>
-              <Link href="/" className="text-slate-400 hover:text-white text-sm transition">
-                Przejdź do panelu użytkownika
-              </Link>
             </div>
 
           ) : (
