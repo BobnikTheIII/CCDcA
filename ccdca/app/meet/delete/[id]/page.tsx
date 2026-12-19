@@ -1,9 +1,8 @@
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
-import { supabaseAdmin } from "@/lib/supabaseClient";
-import { notFound, redirect } from "next/navigation";
-import { deleteMeeting } from "@/app/actions/deleteMeeting"; // <--- Import akcji
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { deleteMeeting } from "@/app/actions/meetings";
+import { requireAdminPage } from "@/lib/auth";
+import { getMeeting } from "@/lib/meetings";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -11,17 +10,10 @@ type Props = {
 
 export default async function ConfirmDeletePage({ params }: Props) {
   const { id } = await params;
-  const session = await getServerSession(authOptions);
-  
-  if (!session || (session.user as any).role !== 'admin') redirect("/");
+  await requireAdminPage();
 
-  const { data: meeting } = await supabaseAdmin
-    .from('meetings')
-    .select('*')
-    .eq('id', id)
-    .single();
-
-  if (!meeting) return notFound();
+  const meeting = await getMeeting("id", id);
+  if (!meeting) notFound();
 
   return (
     <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center p-4">

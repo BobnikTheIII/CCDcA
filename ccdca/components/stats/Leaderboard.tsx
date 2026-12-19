@@ -1,14 +1,8 @@
-"use client";
+import Avatar from "@/components/Avatar";
+import type { LeaderboardItem } from "@/lib/stats";
 
-interface LeaderboardItem {
-  rank: number;
-  username: string;
-  avatar: string | null;
-  count: number;
-}
-
-export default function AttendanceChart({ data }: { data: LeaderboardItem[] }) {
-  if (!data || data.length === 0) return null;
+export default function Leaderboard({ data }: { data: LeaderboardItem[] }) {
+  if (data.length === 0) return null;
 
   const maxVal = data[0].count;
 
@@ -61,13 +55,11 @@ export default function AttendanceChart({ data }: { data: LeaderboardItem[] }) {
                     {user.rank}
                   </div>
                   
-                  {user.avatar ? (
-                    <img src={user.avatar} className="w-8 h-8 rounded-full border border-slate-700" alt="av" />
-                  ) : (
-                    <div className="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-xs font-bold text-slate-500">
-                      {user.username.charAt(0).toUpperCase()}
-                    </div>
-                  )}
+                  <Avatar
+                    src={user.avatar}
+                    name={user.username}
+                    className="w-8 h-8 border border-slate-700 text-xs"
+                  />
                   
                   <span className={`text-sm font-bold truncate ${user.rank === 1 ? 'text-amber-400' : 'text-slate-300'}`}>
                     {user.username}

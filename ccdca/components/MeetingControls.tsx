@@ -30,6 +30,7 @@ export default function MeetingControls({ verifyLink, meetingTitle }: MeetingCon
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+      URL.revokeObjectURL(url);
     } else {
       alert("Nie znaleziono kodu QR do pobrania.");
     }

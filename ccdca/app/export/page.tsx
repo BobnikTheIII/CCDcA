@@ -1,14 +1,8 @@
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { requireAdminPage } from "@/lib/auth";
 
 export default async function ExportPage() {
-  const session = await getServerSession(authOptions);
-
-  if (!session || (session.user as any).role !== 'admin') {
-    redirect("/");
-  }
+  await requireAdminPage();
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-200 flex flex-col items-center justify-center p-6">

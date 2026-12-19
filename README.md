@@ -42,24 +42,15 @@ pnpm dev        # http://localhost:3000
 
 ### Configuration
 
-Create `ccdca/.env.local` with:
-
 ```bash
-# Supabase
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_ANON_KEY=
-SUPABASE_SERVICE_ROLE_KEY=
-
-# NextAuth (Discord OAuth)
-DISCORD_CLIENT_ID=
-DISCORD_CLIENT_SECRET=
-NEXTAUTH_URL=http://localhost:3000
-NEXTAUTH_SECRET=
-
-# Discord bot (scheduled events)
-DISCORD_BOT_TOKEN=
-DISCORD_GUILD_ID=
+cp .env.example .env.local   # then fill in the values
 ```
+
+[`ccdca/.env.example`](./ccdca/.env.example) lists every variable: Supabase, NextAuth
+(Discord OAuth) and the Discord bot used for scheduled events.
+
+Meeting times are read and displayed in the server's time zone, so run the app with
+`TZ=Europe/Warsaw`.
 
 ### Database
 
@@ -77,9 +68,22 @@ ccdca/
     meet/                    # list / create / edit / delete meetings
     verify/[code]/           # member QR check-in
     stats/  export/          # statistics + CSV export
-    actions/                 # server actions (create/update/delete/verify, stats)
+    actions/                 # server actions: meetings, attendance, stats
     api/auth/[...nextauth]/  # NextAuth (Discord)
     api/export/csv/          # CSV export route
-  components/                # Header, Login, charts, controls, section selector
-  lib/                       # supabaseClient, discordEventClient, sections
+  components/                # header, login, meeting form and picker, section selector
+    stats/                   # statistics page building blocks
+  lib/
+    auth.ts                  # session and admin checks (pages and server actions)
+    meetings.ts              # meeting queries
+    meetingForm.ts           # form parsing and validation
+    discord.ts               # Discord scheduled events
+    sections.ts              # club sections and their styles
+    stats.ts  csv.ts         # pure helpers, covered by lib.test.ts
+```
+
+## Checks
+
+```bash
+pnpm typecheck && pnpm lint && pnpm test && pnpm build
 ```

@@ -1,34 +1,19 @@
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
-import { supabaseAdmin } from "@/lib/supabaseClient";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { requireAdminPage } from "@/lib/auth";
+import { listMeetings } from "@/lib/meetings";
 import { getSectionStyle } from "@/lib/sections";
-
+import type { Meeting } from "@/lib/types";
 
 export const dynamic = 'force-dynamic';
 
 export default async function MeetingsListPage() {
-  const session = await getServerSession(authOptions);
-  // sesja
-  if (!session || (session.user as any).role !== 'admin') {
-    redirect("/");
-  }
-
-  // dane
-  const { data: meetings, error } = await supabaseAdmin
-    .from('meetings')
-    .select('*')
-    .order('date', { ascending: false });
-
-  if (error) {
-    return <div className="p-8 text-red-500">Błąd pobierania danych: {error.message}</div>;
-  }
+  await requireAdminPage();
+  const meetings = await listMeetings();
 
   // nadchodzace i odbyte
   const now = new Date();
-  const upcoming = meetings?.filter(m => new Date(m.date) >= now).reverse() || [];
-  const past = meetings?.filter(m => new Date(m.date) < now) || [];
+  const upcoming = meetings.filter((m) => new Date(m.date) >= now).reverse();
+  const past = meetings.filter((m) => new Date(m.date) < now);
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-200 p-6 md:p-12">
@@ -90,7 +75,7 @@ export default async function MeetingsListPage() {
 }
 
 // struktura karty
-function MeetingCard({ meeting, isUpcoming }: { meeting: any, isUpcoming: boolean }) {
+function MeetingCard({ meeting, isUpcoming }: { meeting: Meeting; isUpcoming: boolean }) {
   const dateObj = new Date(meeting.date);
   const dateStr = dateObj.toLocaleDateString('pl-PL', { day: 'numeric', month: 'long' });
   
@@ -102,12 +87,12 @@ function MeetingCard({ meeting, isUpcoming }: { meeting: any, isUpcoming: boolea
       className={`
         group block p-6 rounded-2xl border transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl relative overflow-hidden
         ${isUpcoming 
-            ? `bg-slate-900 ${style.borderColor} border hover:shadow-${style.color}-500/10` 
+            ? `bg-slate-900 ${style.borderColor} border ${style.hoverShadow}` 
             : "bg-slate-900/40 border-slate-800 hover:border-slate-600"}
       `}
     >
       {isUpcoming && (
-        <div className  ={`absolute top-0 left-0 w-full h-1 bg-linear-to-r ${style.gradient}`} />
+        <div className={`absolute top-0 left-0 w-full h-1 bg-linear-to-r ${style.gradient}`} />
       )}
 
       <div className="flex justify-between items-start mb-4">
@@ -124,7 +109,7 @@ function MeetingCard({ meeting, isUpcoming }: { meeting: any, isUpcoming: boolea
         </span>
       </div>
 
-      <h3 className={`text-xl font-bold text-white mb-2 transition-colors ${isUpcoming ? `group-hover:${style.textColor}` : ''}`}>
+      <h3 className={`text-xl font-bold text-white mb-2 transition-colors ${isUpcoming ? style.titleHover : ''}`}>
         {meeting.title}
       </h3>
       

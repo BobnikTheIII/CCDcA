@@ -11,6 +11,7 @@ pnpm install
 pnpm dev      # http://localhost:3000
 pnpm build    # production build
 pnpm lint     # ESLint
+pnpm test     # unit tests (Node 22.18+)
 ```
 
 Requires a `.env.local` with Supabase, NextAuth (Discord), and Discord bot

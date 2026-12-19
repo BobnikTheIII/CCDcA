@@ -1,13 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { getUserStats } from "@/app/actions/getUserStats";
-import { SECTIONS } from "@/lib/sections";
 import Link from "next/link";
+import { getStudentStats, type MeetingSummary, type StudentStats } from "@/app/actions/stats";
+import Avatar from "@/components/Avatar";
+import { CLUB_SECTIONS, getSectionStyle, type SectionStyle } from "@/lib/sections";
+import type { User } from "@/lib/types";
 
-export default function UserStatsLookup({ users }: { users: any[] }) {
+export default function StudentLookup({ users }: { users: Pick<User, "discord_id" | "username">[] }) {
   const [selectedId, setSelectedId] = useState("");
-  const [data, setData] = useState<any>(null);
+  const [data, setData] = useState<StudentStats | null>(null);
   const [loading, setLoading] = useState(false);
 
   const handleSelect = async (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -19,9 +21,14 @@ export default function UserStatsLookup({ users }: { users: any[] }) {
     }
 
     setLoading(true);
-    const result = await getUserStats(userId);
-    setData(result);
-    setLoading(false);
+    try {
+      setData(await getStudentStats(userId));
+    } catch (error) {
+      console.error("Nie udało się pobrać statystyk:", error);
+      setData(null);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -74,17 +81,12 @@ export default function UserStatsLookup({ users }: { users: any[] }) {
                 <div className="bg-slate-950/80 backdrop-blur-md border border-white/10 rounded-3xl p-8 text-center relative overflow-hidden shadow-2xl">
                    
                    <div className="relative inline-block mb-6">
-                      {data.user.avatar_url ? (
-                        <img 
-                          src={data.user.avatar_url} 
-                          alt={data.user.username} 
-                          className="w-40 h-40 rounded-full border-4 border-slate-800 shadow-2xl object-cover"
-                        />
-                      ) : (
-                        <div className="w-40 h-40 rounded-full bg-gradient-to-br from-indigo-600 to-purple-700 flex items-center justify-center text-6xl font-bold text-white border-4 border-slate-800 shadow-2xl">
-                          {data.user.username.charAt(0).toUpperCase()}
-                        </div>
-                      )}
+                      <Avatar
+                        src={data.user.avatar_url}
+                        name={data.user.username}
+                        className="w-40 h-40 border-4 border-slate-800 shadow-2xl object-cover"
+                        fallbackClassName="bg-gradient-to-br from-indigo-600 to-purple-700 text-6xl font-bold text-white"
+                      />
                       
                       {/* frekwencja */}
                       <div className="absolute bottom-2 right-2 bg-slate-900 text-white font-bold px-4 py-2 rounded-full border-2 border-slate-700 shadow-lg flex items-center gap-2">
@@ -101,21 +103,14 @@ export default function UserStatsLookup({ users }: { users: any[] }) {
                     <div className="space-y-4 text-left">
                       <h4 className="text-sm font-bold text-slate-500 uppercase tracking-widest mb-4">Frekwencja w Sekcjach</h4>
                       
-                      <SectionStatRow 
-                        sectionKey="aegis" 
-                        studentCount={data.studentStats.aegis} 
-                        totalMeetings={data.globalStats.aegis} 
-                      />
-                      <SectionStatRow 
-                        sectionKey="node" 
-                        studentCount={data.studentStats.node} 
-                        totalMeetings={data.globalStats.node} 
-                      />
-                      <SectionStatRow 
-                        sectionKey="connect" 
-                        studentCount={data.studentStats.connect} 
-                        totalMeetings={data.globalStats.connect} 
-                      />
+                      {CLUB_SECTIONS.map((key) => (
+                        <SectionStatRow
+                          key={key}
+                          style={getSectionStyle(key)}
+                          studentCount={data.studentCounts[key]}
+                          totalMeetings={data.meetingCounts[key]}
+                        />
+                      ))}
                     </div>
                 </div>
               )}
@@ -129,9 +124,6 @@ export default function UserStatsLookup({ users }: { users: any[] }) {
                      <h3 className="text-xl font-bold text-white">
                        📅 Ostatnie Spotkania
                      </h3>
-                     {/* <span className="text-xs text-slate-500 bg-slate-950 px-3 py-1 rounded-full border border-slate-800">
-                        Przesuń listę →
-                     </span> */}
                    </div>
 
                    <div className="flex gap-5 overflow-x-auto pb-8 pt-2 px-2 custom-scrollbar snap-x">
@@ -141,8 +133,8 @@ export default function UserStatsLookup({ users }: { users: any[] }) {
                            <p className="text-slate-500">Brak obecności na koncie.</p>
                         </div>
                       ) : (
-                        data.history.map((entry: any, index: number) => (
-                          <HistoryCard key={index} entry={entry} />
+                        data.history.map((meeting) => (
+                          <HistoryCard key={meeting.id} meeting={meeting} />
                         ))
                       )}
                    </div>
@@ -166,12 +158,13 @@ export default function UserStatsLookup({ users }: { users: any[] }) {
 
 // --- helpersy ---
 
-function SectionStatRow({ sectionKey, studentCount, totalMeetings }: { sectionKey: string, studentCount: number, totalMeetings: number }) {
-  // @ts-ignore
-  const config = SECTIONS[sectionKey] || { 
-    short: '?', label: 'Inne', color: 'slate', hex: '#64748b'
-  };
+interface SectionStatRowProps {
+  style: SectionStyle;
+  studentCount: number;
+  totalMeetings: number;
+}
 
+function SectionStatRow({ style, studentCount, totalMeetings }: SectionStatRowProps) {
   const percentage = totalMeetings > 0 ? (studentCount / totalMeetings) * 100 : 0;
 
   return (
@@ -183,18 +176,18 @@ function SectionStatRow({ sectionKey, studentCount, totalMeetings }: { sectionKe
            w-12 h-12 flex-shrink-0 flex items-center justify-center rounded-xl font-black text-xl border
            bg-slate-950
         `}
-        style={{ borderColor: `${config.hex}40`, color: config.hex }}>
-           {config.short}
+        style={{ borderColor: `${style.hex}40`, color: style.hex }}>
+           {style.short}
         </div>
 
         <div className="flex-grow">
            <div className="flex justify-between items-center mb-2">
               <span className="font-bold text-slate-300 text-sm">
-                {config.label.includes('-') ? config.label.split(' - ')[1] : config.label}
+                {style.label}
               </span>
               
               <div className="text-right">
-                <span className="font-bold text-xl" style={{ color: config.hex }}>
+                <span className="font-bold text-xl" style={{ color: style.hex }}>
                   {studentCount} <span className="text-sm text-slate-500">/ {totalMeetings}</span>
                 </span>
                 {totalMeetings > 0 && (
@@ -208,7 +201,7 @@ function SectionStatRow({ sectionKey, studentCount, totalMeetings }: { sectionKe
            <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
               <div 
                 className="h-full rounded-full transition-all duration-1000 ease-out" 
-                style={{ width: `${percentage}%`, backgroundColor: config.hex }}
+                style={{ width: `${percentage}%`, backgroundColor: style.hex }}
               />
            </div>
         </div>
@@ -217,24 +210,21 @@ function SectionStatRow({ sectionKey, studentCount, totalMeetings }: { sectionKe
   );
 }
 
-function HistoryCard({ entry }: { entry: any }) {
-  const meeting = entry.meeting;
-  // @ts-ignore
-  const config = SECTIONS[meeting.section || 'other'] || SECTIONS.other;
-  const accentColor = config?.hex || '#64748b'; 
+function HistoryCard({ meeting }: { meeting: MeetingSummary }) {
+  const style = getSectionStyle(meeting.section);
 
   return (
     <div className="flex-shrink-0 w-80 bg-slate-900 border border-slate-800 rounded-2xl p-6 snap-start relative overflow-hidden group hover:-translate-y-1 transition-transform duration-300 shadow-lg">
        <div 
          className="absolute top-0 left-0 w-full h-1.5" 
-         style={{ backgroundColor: accentColor }}
+         style={{ backgroundColor: style.hex }}
        />
        
        <div className="mb-4 flex justify-between items-start mt-2">
           <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded bg-slate-950 border"
-            style={{ color: accentColor, borderColor: `${accentColor}40` }}
+            style={{ color: style.hex, borderColor: `${style.hex}40` }}
           >
-             {config.short || 'N/A'}
+             {style.short}
           </span>
           <span className="text-xs text-slate-500 font-mono">
              {new Date(meeting.date).toLocaleDateString('pl-PL')}

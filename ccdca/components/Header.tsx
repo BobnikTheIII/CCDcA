@@ -1,5 +1,5 @@
 import Link from "next/link";
-import LoginButton from "./Login";
+import LoginButton from "@/components/LoginButton";
 
 export default function Navbar() {
   return (

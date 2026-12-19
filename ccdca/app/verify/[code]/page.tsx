@@ -1,24 +1,18 @@
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
-import { supabaseAdmin } from "@/lib/supabaseClient";
 import Link from "next/link";
-import { verifyAttendance } from "@/app/actions/verifyAttendance";
-import { redirect } from "next/navigation";
+import { confirmAttendance } from "@/app/actions/attendance";
+import { getSession } from "@/lib/auth";
+import { getMeeting, isPresent } from "@/lib/meetings";
 
 type Props = {
-  params: Promise<{ code: string }>; // Pamiętaj o Promise w Next.js 15
+  params: Promise<{ code: string }>;
 };
 
 export default async function VerifyPage({ params }: Props) {
   const { code } = await params;
-  const session = await getServerSession(authOptions);
+  const session = await getSession();
 
   // wyszukiwanie spotkania
-  const { data: meeting } = await supabaseAdmin
-    .from('meetings')
-    .select('*')
-    .eq('secret_code', code)
-    .single();
+  const meeting = await getMeeting("secret_code", code);
 
   if (!meeting) {
     return (
@@ -51,15 +45,7 @@ export default async function VerifyPage({ params }: Props) {
   }
 
   // sprawdzenie double-loga
-  const userId = (session.user as any).id;
-  const { data: attendance } = await supabaseAdmin
-    .from('attendance')
-    .select('id')
-    .eq('user_id', userId)
-    .eq('meeting_id', meeting.id)
-    .single();
-
-  const isAlreadyPresent = !!attendance;
+  const isAlreadyPresent = await isPresent(session.user.id, meeting.id);
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-slate-950 p-4 relative overflow-hidden">
@@ -96,10 +82,8 @@ export default async function VerifyPage({ params }: Props) {
           ) : (
 
             // stan do potwierdzenia obecnosci
-            <form action={async () => {
-                'use server';
-                await verifyAttendance(meeting.id);
-            }}>
+            <form action={confirmAttendance}>
+              <input type="hidden" name="code" value={code} />
               <button 
                 type="submit"
                 className="w-full bg-linear-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-bold py-4 rounded-xl shadow-lg shadow-emerald-500/20 transition transform active:scale-95 group cursor-pointer"

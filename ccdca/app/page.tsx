@@ -1,6 +1,5 @@
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import Link from "next/link";
+import { getSession } from "@/lib/auth";
 
 // definicja kafelków i ich stylów
 const dashboardActions = [
@@ -61,7 +60,7 @@ const dashboardActions = [
   },
   {
     title: "Eksport Danych",
-    desc: "Pobierz raporty w formacie CSV lub PDF.",
+    desc: "Pobierz raporty w formacie CSV.",
     color: "group-hover:shadow-cyan-500/20 group-hover:border-cyan-500/50",
     textColor: "text-cyan-400",
     bgGradient: "from-cyan-500/10 to-transparent",
@@ -73,7 +72,7 @@ const dashboardActions = [
 ];
 
 export default async function Home() {
-  const session = await getServerSession(authOptions);
+  const session = await getSession();
 
   // 1check sesji
   if (!session || !session.user) {
@@ -111,10 +110,10 @@ export default async function Home() {
         
         <div className="mb-12">
           <p className="text-1xl font-extrabold text-white tracking-tight mb-0.5">
-            <span className="text-emerald-500">bobek@wsiz-cybersecurity</span>:~$ sudo greet --user="{session.user?.name}"
+            <span className="text-emerald-500">bobek@wsiz-cybersecurity</span>:~$ sudo greet --user=&quot;{session.user.name}&quot;
           </p>
           <h1 className="text-5xl md:text-7xl font-extrabold text-white tracking-tight">
-            Witaj, <span className="text-transparent bg-white bg-clip-text hover:bg-linear-to-r hover:from-indigo-400 hover:to-cyan-400 transition">{session.user?.name}.</span>
+            Witaj, <span className="text-transparent bg-white bg-clip-text hover:bg-linear-to-r hover:from-indigo-400 hover:to-cyan-400 transition">{session.user.name}.</span>
           </h1>
           <p className="text-lg text-slate-400 mt-4 max-w-2xl">
             Centrum dowodzenia kołem naukowym.

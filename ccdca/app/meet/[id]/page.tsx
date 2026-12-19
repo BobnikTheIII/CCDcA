@@ -1,10 +1,9 @@
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
-import { supabaseAdmin } from "@/lib/supabaseClient";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import QRCode from "react-qr-code";
-import Link from "next/link";
 import MeetingControls from "@/components/MeetingControls";
+import { getAdminSession } from "@/lib/auth";
+import { getMeeting } from "@/lib/meetings";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -12,22 +11,13 @@ type Props = {
 
 export default async function MeetingDetailsPage({ params }: Props) {
   const { id } = await params;
-  const session = await getServerSession(authOptions);
-  const userRole = (session?.user as any)?.role;
 
-  if (userRole !== 'admin') {
+  if (!(await getAdminSession())) {
     return <div className="p-10 text-red-500">Brak dostępu.</div>;
   }
 
-  const { data: meeting, error } = await supabaseAdmin
-    .from('meetings')
-    .select('*')
-    .eq('id', id)
-    .single();
-
-  if (error || !meeting) {
-    return notFound();
-  }
+  const meeting = await getMeeting("id", id);
+  if (!meeting) notFound();
 
   const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
   const verifyLink = `${baseUrl}/verify/${meeting.secret_code}`;
