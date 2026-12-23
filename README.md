@@ -1,5 +1,8 @@
 # CCDcA — Club Attendance & Meeting Management
 
+> **Status: porzucony (grudzień 2026).** Aplikacja nie jest już nigdzie uruchomiona,
+> a jej bot Discord i baza Supabase zostały usunięte. Kod zostaje jako archiwum.
+
 An admin dashboard for a **student science club** (*koło naukowe*) to run
 meetings and track member attendance, tightly integrated with **Discord**. Admins
 create meetings, the app generates a **QR code** members scan to check in, and the
